@@ -39,7 +39,14 @@ void clear_screen(void);
 int insert_option(void);
 void enter_to_continue(void);
 void escape_click(int menu);
+void prompt_input(const char *prompt, char *buffer, size_t size);
+void prompt_validated_input(const char *prompt, const char *error_message,
+    char *buffer, size_t size, bool (*validate)(const char *));
+int prompt_int_in_range(const char *prompt, int min, int max);
+double prompt_positive_amount(const char *prompt);
+bool validation_required(const char *value);
 bool validation_date(const char *date);
+bool validation_amount(const char *amount_text);
 void connection(void);
 void atm_system(User *user);
 void create_new_account(User *user);

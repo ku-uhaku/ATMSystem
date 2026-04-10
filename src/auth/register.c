@@ -1,58 +1,53 @@
-#include <stdio.h>
-#include <stdbool.h>
-#include <sqlite3.h>
 #include "header.h"
 
-extern sqlite3 *db;
-
-bool _do_register(User *user) {
+static bool do_register(User *user)
+{
     sqlite3_stmt *stmt;
     const char *sql = "INSERT INTO users (name, password) VALUES (?, ?);";
+    int rc;
 
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK) {
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK)
+    {
+        fprintf(stderr, "Register prepare failed: %s\n", sqlite3_errmsg(db));
         return false;
     }
 
     sqlite3_bind_text(stmt, 1, user->username, -1, SQLITE_STATIC);
     sqlite3_bind_text(stmt, 2, user->password, -1, SQLITE_STATIC);
-
-    int rc = sqlite3_step(stmt);
-    bool success = false;
-
-    if (rc == SQLITE_DONE) {
-        user->id = (int)sqlite3_last_insert_rowid(db); 
+    rc = sqlite3_step(stmt);
+    if (rc == SQLITE_DONE)
+    {
+        user->id = (int)sqlite3_last_insert_rowid(db);
         user->isAuth = true;
-        success = true;
+    }
+    else
+    {
+        user->isAuth = false;
     }
 
     sqlite3_finalize(stmt);
-    return success;
+    return user->isAuth;
 }
 
-// Changed return type from 'void' to 'User'
-User register_user(void) {
+User register_user(void)
+{
     User user;
-    user.id = 0;
-    user.isAuth = false;
 
-    clear_screen(); 
+    memset(&user, 0, sizeof(user));
+    clear_screen();
     printf("===============! ATM !===============\n\n");
-    printf(" -->> Please register : \n\n");
+    printf(" -->> Please register:\n\n");
     printf("====================================\n");
-    
-    printf("User name : ");
-    scanf("%49s", user.username);
-    
-    printf("Password  : ");
-    scanf("%49s", user.password);
 
-    if (_do_register(&user)) {
-        user.isAuth = true;
-    } else {
-        printf("\nError: Could not register user (it might already exist).\n");
+    prompt_validated_input("User name : ", "Username is required.",
+        user.username, sizeof(user.username), validation_required);
+    prompt_validated_input("Password  : ", "Password is required.",
+        user.password, sizeof(user.password), validation_required);
+
+    if (!do_register(&user))
+    {
+        printf("\nCould not register user. The username may already exist.\n");
     }
 
-    // Always return the user object. 
-    // The calling function can check user.isAuth to see if it worked.
-    return user; 
+    return user;
 }

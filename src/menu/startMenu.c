@@ -1,43 +1,36 @@
 #include "header.h"
 
-void _welcome_menu(void)
+static void show_welcome_menu(void)
 {
     clear_screen();
-    printf("===============! ATM !===============");
-    printf("\n\n");
-    printf(" -->> Feal Free to login / register :"); 
-    printf("\n\n");
-    printf("====================================");
-    printf("\n");
-    printf(">> [ 1 ] Login");
-    printf("\n");
-    printf(">> [ 2 ] Register");
-    printf("\n");
-    printf(">> [ 3 ] Exit");
-    printf("\n");
-    printf("====================================");
-    printf("\n");
+    printf("===============! ATM !===============\n\n");
+    printf(" -->> Feel free to login or register:\n\n");
+    printf("====================================\n");
+    printf(">> [ 1 ] Login\n");
+    printf(">> [ 2 ] Register\n");
+    printf(">> [ 3 ] Exit\n");
+    printf("====================================\n");
 }
-
-
 
 User start_menu(void)
 {
-    _welcome_menu();
-    int choice = insert_option();
-    switch (choice)
+    int choice;
+
+    while (1)
     {
-        case 1:
+        show_welcome_menu();
+        choice = prompt_int_in_range(">> Insert your option : ", 1, 3);
+        if (choice == 1)
+        {
             return login_user();
-        case 2:
+        }
+        if (choice == 2)
+        {
             return register_user();
-        case 3:
-            printf("Exiting the program...\n");
-            enter_to_continue();
-            exit(0);
-        default:
-            printf("Invalid option. Please try again.\n");
-            enter_to_continue();
-            return start_menu();
+        }
+
+        printf("Exiting the program...\n");
+        enter_to_continue();
+        exit(0);
     }
 }

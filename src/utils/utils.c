@@ -1,6 +1,30 @@
 #include "header.h"
 #include <termios.h>
 
+static void trim_newline(char *value)
+{
+    size_t length;
+
+    if (value == NULL)
+    {
+        return;
+    }
+    length = strlen(value);
+    if (length > 0 && value[length - 1] == '\n')
+    {
+        value[length - 1] = '\0';
+    }
+}
+
+static void discard_extra_input(void)
+{
+    int ch;
+
+    while ((ch = getchar()) != '\n' && ch != EOF)
+    {
+    }
+}
+
 static int read_key(void)
 {
     struct termios old_termios;
@@ -21,19 +45,87 @@ void clear_screen(void)
     system("clear");
 }
 
+void prompt_input(const char *prompt, char *buffer, size_t size)
+{
+    while (1)
+    {
+        printf("%s", prompt);
+        if (fgets(buffer, (int)size, stdin) == NULL)
+        {
+            clearerr(stdin);
+            continue;
+        }
+        if (strchr(buffer, '\n') == NULL)
+        {
+            discard_extra_input();
+        }
+        trim_newline(buffer);
+        return;
+    }
+}
+
+void prompt_validated_input(const char *prompt, const char *error_message,
+    char *buffer, size_t size, bool (*validate)(const char *))
+{
+    while (1)
+    {
+        prompt_input(prompt, buffer, size);
+        if (validate == NULL || validate(buffer))
+        {
+            return;
+        }
+        printf("%s\n", error_message);
+    }
+}
+
+int prompt_int_in_range(const char *prompt, int min, int max)
+{
+    char buffer[32];
+    char *end_ptr;
+    long value;
+
+    while (1)
+    {
+        prompt_input(prompt, buffer, sizeof(buffer));
+        value = strtol(buffer, &end_ptr, 10);
+        if (*buffer != '\0' && *end_ptr == '\0' &&
+            value >= min && value <= max)
+        {
+            return (int)value;
+        }
+        printf("Invalid option. Please try again.\n");
+    }
+}
+
+double prompt_positive_amount(const char *prompt)
+{
+    char buffer[50];
+
+    while (1)
+    {
+        prompt_input(prompt, buffer, sizeof(buffer));
+        if (validation_amount(buffer))
+        {
+            return atof(buffer);
+        }
+        printf("Invalid amount. Use digits only.\n");
+    }
+}
+
 int insert_option(void)
 {
-    int choice;
-    printf(">> Insert your option : ");
-    scanf("%d", &choice);
-    return choice;
+    return prompt_int_in_range(">> Insert your option : ", 1, 99);
 }
 
 void enter_to_continue(void)
 {
+    char buffer[8];
+
     printf(">> Press Enter to continue...");
-    while (getchar() != '\n'); // Clear the input buffer
-    getchar(); // Wait for the user to press Enter
+    if (fgets(buffer, sizeof(buffer), stdin) == NULL)
+    {
+        clearerr(stdin);
+    }
 }
 
 void escape_click(int menu)
@@ -46,6 +138,11 @@ void escape_click(int menu)
     {
         start_menu();
     }
+}
+
+bool validation_required(const char *value)
+{
+    return value != NULL && value[0] != '\0';
 }
 
 bool validation_date(const char *date)
@@ -96,7 +193,7 @@ bool validation_account_id(const char *account_id)
 {
     size_t i;
 
-    if (account_id[0] == '\0')
+    if (!validation_required(account_id))
     {
         return false;
     }
@@ -108,4 +205,32 @@ bool validation_account_id(const char *account_id)
         }
     }
     return true;
+}
+
+bool validation_amount(const char *amount_text)
+{
+    size_t i;
+    int dots;
+
+    if (!validation_required(amount_text))
+    {
+        return false;
+    }
+    dots = 0;
+    for (i = 0; amount_text[i] != '\0'; i++)
+    {
+        if (amount_text[i] == '.')
+        {
+            dots++;
+            if (dots > 1)
+            {
+                return false;
+            }
+        }
+        else if (!isdigit((unsigned char)amount_text[i]))
+        {
+            return false;
+        }
+    }
+    return atof(amount_text) > 0.0;
 }

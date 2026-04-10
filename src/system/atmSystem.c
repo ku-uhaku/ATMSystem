@@ -1,32 +1,20 @@
 #include "header.h"
 
-void _system_menu(void)
+static void show_system_menu(void)
 {
     clear_screen();
-    printf("===============! ATM !===============");
-    printf("\n\n");
-    printf(" -->> ATM options :");
-    printf("\n\n");
-    printf("====================================");
-    printf("\n");
-    printf(">> [ 1 ] Create new account");
-    printf("\n");
-    printf(">> [ 2 ] Update information of account");
-    printf("\n");
-    printf(">> [ 3 ] Check account");
-    printf("\n");
-    printf(">> [ 4 ] List accounts");
-    printf("\n");
-    printf(">> [ 5 ] Make transfare");
-    printf("\n");
-    printf(">> [ 6 ] Remove existing account");
-    printf("\n");
-    printf(">> [ 7 ] Transfer ownership");
-    printf("\n");
-    printf(">> [ 8 ] Exit");
-    printf("\n");
-    printf("====================================");
-    printf("\n");
+    printf("===============! ATM !===============\n\n");
+    printf(" -->> ATM options:\n\n");
+    printf("====================================\n");
+    printf(">> [ 1 ] Create new account\n");
+    printf(">> [ 2 ] Update account information\n");
+    printf(">> [ 3 ] Check account details\n");
+    printf(">> [ 4 ] List accounts\n");
+    printf(">> [ 5 ] Make transaction\n");
+    printf(">> [ 6 ] Remove existing account\n");
+    printf(">> [ 7 ] Transfer ownership\n");
+    printf(">> [ 8 ] Exit\n");
+    printf("====================================\n");
 }
 
 void atm_system(User *user)
@@ -35,8 +23,8 @@ void atm_system(User *user)
 
     while (1)
     {
-        _system_menu();
-        choice = insert_option();
+        show_system_menu();
+        choice = prompt_int_in_range(">> Insert your option : ", 1, 8);
         switch (choice)
         {
             case 1:
@@ -51,27 +39,20 @@ void atm_system(User *user)
             case 4:
                 list_accounts(user);
                 break;
-
             case 5:
                 make_transfare(user);
                 break;
-
             case 6:
                 remove_existing_account(user);
                 break;
-
             case 7:
                 transfer_account_ownership(user);
                 break;
-
             case 8:
                 printf("Exiting the program...\n");
                 enter_to_continue();
                 exit(0);
-
             default:
-                printf("Invalid option. Please try again.\n");
-                enter_to_continue();
                 break;
         }
     }
